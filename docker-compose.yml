@@ -1,0 +1,65 @@
+# Запуск: cp .env.example .env && docker compose up --build
+# Приложение: http://localhost:8080 (HTTPS — см. docker-compose.prod.yml)
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-hotel}
+      POSTGRES_USER: ${POSTGRES_USER:-hotel}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?задайте POSTGRES_PASSWORD в .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hotel} -d ${POSTGRES_DB:-hotel}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-hotel}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-hotel}
+      JWT_SECRET: ${JWT_SECRET:?задайте JWT_SECRET в .env}
+      ENV: ${APP_ENV:-development}
+      ML_SERVICE_URL: http://ml-service:8001
+      ML_SERVICE_KEY: ${ML_SERVICE_KEY:?задайте ML_SERVICE_KEY в .env}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+      BOOTSTRAP_LOGIN: ${BOOTSTRAP_LOGIN:-}
+      BOOTSTRAP_PASSWORD: ${BOOTSTRAP_PASSWORD:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  ml-service:
+    build: ./ml-service
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-hotel}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-hotel}
+      ML_SERVICE_KEY: ${ML_SERVICE_KEY}
+      ARTIFACTS_DIR: /data/artifacts
+    volumes:
+      - model_artifacts:/data/artifacts
+    depends_on:
+      backend:
+        condition: service_healthy   # миграции применяет backend
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+
+  gateway:
+    image: nginx:1.27-alpine
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - backend
+      - frontend
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  model_artifacts:

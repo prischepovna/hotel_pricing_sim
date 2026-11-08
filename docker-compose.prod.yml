@@ -1,0 +1,14 @@
+# HTTPS-окружение: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# Сертификаты: ./nginx/certs/fullchain.pem и privkey.pem (для проверки — самоподписанные, см. README).
+services:
+  backend:
+    environment:
+      ENV: production            # secure-cookie, отключена документация /docs
+      CORS_ORIGINS: ${CORS_ORIGINS:?укажите https-адрес приложения}
+  gateway:
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.tls.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
