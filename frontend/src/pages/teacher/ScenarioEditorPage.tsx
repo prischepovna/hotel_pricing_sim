@@ -95,7 +95,7 @@ function ScenarioForm({ scenario, events }: { scenario: ScenarioOut | null; even
         <div className="filters">
           <TextField label="Индекс цен конкурентов" inputMode="decimal" value={priceIndex} onChange={(e) => setPriceIndex(e.target.value)} error={errors.price_index ?? errors['competitor_params.price_index']} hint="1 = на уровне рынка; больше 0 и не более 5" />
           <TextField label="Чувствительность к цене" inputMode="decimal" value={sensitivity} onChange={(e) => setSensitivity(e.target.value)} error={errors.sensitivity ?? errors['competitor_params.sensitivity']} hint="От 0 до 3" />
-          <TextField label="Базовый рыночный RevPAR, ₽" inputMode="decimal" value={marketIndex} onChange={(e) => setMarketIndex(e.target.value)} error={errors.base_market_index} hint="Необязательно; больше 0" />
+          <TextField label="Базовый рыночный RevPAR, BYN" inputMode="decimal" value={marketIndex} onChange={(e) => setMarketIndex(e.target.value)} error={errors.base_market_index} hint="Необязательно; больше 0" />
         </div>
       </Card>
       <Card

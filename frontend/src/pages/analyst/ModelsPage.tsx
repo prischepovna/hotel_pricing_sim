@@ -207,11 +207,11 @@ export function ModelsPage() {
                           <td>{MODEL_STATUS[m.status] ?? m.status}</td>
                           <td>{m.train_date ? formatDateTime(m.train_date) : '—'}</td>
                           <td className="actions">
-                            <button type="button" className="btn btn-secondary btn-sm" disabled={m.status !== 'trained'} onClick={() => setDetailId(m.id)}>
+                            <button type="button" className="btn btn-secondary btn-sm" disabled={m.status !== 'trained' && m.status !== 'retired'} onClick={() => setDetailId(m.id)}>
                               Метрики
                             </button>
-                            <button type="button" className="btn btn-primary btn-sm" disabled={m.status !== 'trained' || m.is_active} onClick={() => setToPublish(m)}>
-                              Опубликовать
+                            <button type="button" className="btn btn-primary btn-sm" disabled={(m.status !== 'trained' && m.status !== 'retired') || m.is_active} onClick={() => setToPublish(m)}>
+                              {m.status === 'retired' ? 'Сделать активной' : 'Опубликовать'}
                             </button>
                           </td>
                         </tr>
@@ -237,9 +237,9 @@ export function ModelsPage() {
       </div>
       {toPublish && (
         <ConfirmDialog
-          title="Опубликовать версию модели?"
+          title={toPublish.status === 'retired' ? 'Вернуть версию в работу?' : 'Опубликовать версию модели?'}
           message={`Версия ${toPublish.version} станет активной и будет использоваться во всех симуляциях. Текущая активная модель будет заменена. Опубликованная версия неизменяема.`}
-          confirmLabel="Опубликовать"
+          confirmLabel={toPublish.status === 'retired' ? 'Сделать активной' : 'Опубликовать'}
           busy={publish.isPending}
           onConfirm={confirmPublish}
           onCancel={() => setToPublish(null)}

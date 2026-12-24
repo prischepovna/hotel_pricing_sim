@@ -1658,7 +1658,7 @@
      "scenarios"
     ],
     "summary": "Scenario Leaderboard",
-    "description": "Рейтинг учеников своих групп по выбранному сценарию (при необходимости — по одной группе).",
+    "description": "Рейтинг по сценарию: ученики своих групп и назначенные напрямую.",
     "operationId": "scenario_leaderboard_api_v1_scenarios__scenario_id__leaderboard_get",
     "security": [
      {

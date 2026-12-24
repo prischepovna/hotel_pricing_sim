@@ -83,7 +83,7 @@ cd frontend && npm install && npm run dev      # http://localhost:5173, прок
 ## Тесты
 
 ```bash
-cd backend && pytest                    # 77 тестов: авторизация, роли, симуляция, импорт, модели и задачи
+cd backend && pytest                    # 79 тестов: авторизация, роли, симуляция, импорт, модели и задачи
 cd ml-service && pytest                 # 29 тестов: обучение, эластичность, predict, целостность артефакта
 cd frontend && npm test                 # тесты интерфейса
 python scripts/e2e_local.py             # сквозная проверка: backend + ML-сервис + SQLite, реальное обучение

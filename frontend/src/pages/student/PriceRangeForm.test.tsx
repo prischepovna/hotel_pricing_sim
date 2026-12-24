@@ -16,7 +16,7 @@ const setup = () =>
 async function fill(price: string, from?: string, to?: string) {
   if (from) await userEvent.type(screen.getByLabelText('С даты'), from);
   if (to) await userEvent.type(screen.getByLabelText('По дату'), to);
-  await userEvent.type(screen.getByLabelText('Цена, ₽'), price);
+  await userEvent.type(screen.getByLabelText('Цена, BYN'), price);
   await userEvent.click(screen.getByRole('button', { name: 'Назначить цену' }));
 }
 
@@ -52,7 +52,7 @@ describe('форма массового назначения цены', () => {
     const from = screen.getByLabelText('С даты');
     await userEvent.clear(from);
     await userEvent.type(from, '2026-06-01');
-    await userEvent.type(screen.getByLabelText('Цена, ₽'), '3000');
+    await userEvent.type(screen.getByLabelText('Цена, BYN'), '3000');
     await userEvent.click(screen.getByRole('button', { name: 'Назначить цену' }));
     expect(await screen.findByText('Нельзя менять цены на прошедшие даты')).toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();

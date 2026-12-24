@@ -78,7 +78,7 @@ function HotelForm({ sessionId, types, existing, capital }: { sessionId: number;
     <form onSubmit={onSubmit} noValidate className="stack">
       <Card title="Стартовый капитал">
         <div className="form form-narrow">
-          <TextField label="Капитал, ₽" inputMode="decimal" value={startCapital} onChange={(e) => setStartCapital(e.target.value)} error={errors.starting_capital} />
+          <TextField label="Капитал, BYN" inputMode="decimal" value={startCapital} onChange={(e) => setStartCapital(e.target.value)} error={errors.starting_capital} />
         </div>
       </Card>
       <Card title="Номерной фонд и издержки">
@@ -91,8 +91,8 @@ function HotelForm({ sessionId, types, existing, capital }: { sessionId: number;
                 <th scope="col">Использовать</th>
                 <th scope="col">Категория</th>
                 <th scope="col">Количество номеров</th>
-                <th scope="col">Постоянные издержки, ₽/сут</th>
-                <th scope="col">Переменные издержки, ₽/номер</th>
+                <th scope="col">Постоянные издержки, BYN/сут</th>
+                <th scope="col">Переменные издержки, BYN/номер</th>
               </tr>
             </thead>
             <tbody>

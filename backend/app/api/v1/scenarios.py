@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, Query
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -148,11 +148,15 @@ def scenario_leaderboard(
     scenario_id: int, group_id: int | None = None,
     teacher: User = Depends(teacher_only), db: Session = Depends(get_db),
 ):
-    """Рейтинг учеников своих групп по выбранному сценарию (при необходимости — по одной группе)."""
+    """Рейтинг по сценарию: ученики своих групп и назначенные напрямую."""
     sc = get_own_scenario(db, teacher, scenario_id)
     my_groups = select(Group.id).where(Group.teacher_id == teacher.id)
-    stmt = select(User.id).where(User.group_id.in_(my_groups))
+    direct = select(ScenarioAssignment.user_id).where(ScenarioAssignment.scenario_id == sc.id)
+    stmt = select(User.id).where(or_(User.group_id.in_(my_groups), User.id.in_(direct)))
     if group_id:
+        own_group = db.scalar(select(Group.id).where(Group.id == group_id, Group.teacher_id == teacher.id))
+        if own_group is None:
+            raise not_found("Группа")
         stmt = stmt.where(User.group_id == group_id)
     return reports.leaderboard(db, sc.id, list(db.scalars(stmt)))
 

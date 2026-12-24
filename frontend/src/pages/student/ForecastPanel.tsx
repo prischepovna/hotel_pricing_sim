@@ -48,7 +48,7 @@ export function ForecastPanel({ session, rooms }: { session: SessionOut; rooms: 
         <SelectField label="Категория" value={roomId} onChange={(e) => setRoomId(e.target.value)} options={rooms.map((r) => ({ value: r.room_type_id, label: r.room_type.name }))} error={errors.room_type_id} />
         <TextField label="С даты" type="date" min={periodStart} max={periodEnd} value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
         <TextField label="По дату" type="date" min={periodStart} max={periodEnd} value={dateTo} onChange={(e) => setDateTo(e.target.value)} error={errors.date_to} />
-        <TextField label="Тестовая цена, ₽" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} error={errors.price} hint="Пусто — по назначенным ценам" />
+        <TextField label="Тестовая цена, BYN" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} error={errors.price} hint="Пусто — по назначенным ценам" />
         <div className="filters-action">
           <button type="submit" className="btn btn-primary" disabled={forecast.isPending}>
             Построить прогноз

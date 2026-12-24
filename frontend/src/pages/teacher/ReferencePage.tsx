@@ -52,7 +52,7 @@ function RoomTypeModal({ item, onClose }: { item: RoomTypeOut | null; onClose: (
       <form id="rt-form" className="form" onSubmit={onSubmit} noValidate>
         <TextField label="Название" value={name} onChange={(e) => setName(e.target.value)} error={errors.name} />
         <TextField label="Вместимость, мест" inputMode="numeric" value={capacity} onChange={(e) => setCapacity(e.target.value)} error={errors.capacity} />
-        <TextField label="Базовая цена, ₽" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} error={errors.base_price} />
+        <TextField label="Базовая цена, BYN" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value)} error={errors.base_price} />
         {save.isError && Object.keys(errors).length === 0 && <ErrorMessage error={save.error} compact />}
       </form>
     </Modal>

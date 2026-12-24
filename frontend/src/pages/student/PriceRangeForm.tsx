@@ -59,7 +59,7 @@ export function PriceRangeForm({ sessionId, rooms, constraints, minDate, maxDate
       <TextField label="С даты" type="date" min={minDate} max={maxDate} value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} error={errors.date_from} />
       <TextField label="По дату" type="date" min={minDate} max={maxDate} value={dateTo} onChange={(e) => setDateTo(e.target.value)} error={errors.date_to} />
       <TextField
-        label="Цена, ₽"
+        label="Цена, BYN"
         inputMode="decimal"
         value={price}
         onChange={(e) => setPrice(e.target.value)}

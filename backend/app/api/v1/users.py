@@ -105,6 +105,9 @@ def _set_status(db: Session, teacher: User, user_id: int, status: str) -> User:
     user.status = status
     if status == "blocked":
         auth.revoke_all(db, user.id)  # закрываем все активные сессии
+    else:
+        # разблокировка должна снимать и временную блокировку по неудачным попыткам входа
+        user.failed_attempts, user.locked_until = 0, None
     audit.record(db, teacher.id, f"user.{'block' if status == 'blocked' else 'unblock'}", "user", user.id)
     db.commit()
     return user

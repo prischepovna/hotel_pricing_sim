@@ -2,7 +2,7 @@
 import pytest
 from sqlalchemy import func, select
 
-from app.models import Forecast, SimSession, StepResult
+from app.models import Forecast, SimSession, StepResult, User
 from tests.conftest import API
 
 
@@ -162,3 +162,31 @@ def test_full_scenario_then_report_leaderboard_and_csv(client, world, auth):
     assert len(board) == 1 and board[0]["rank"] == 1 and board[0]["days_played"] == 3
     decisions = client.get(f"{API}/sessions/{sid}/decisions", headers=world["t"]).json()
     assert len(decisions) == 6 and {"price", "bookings", "forecast_demand"} <= set(decisions[0])
+
+
+def test_leaderboard_includes_directly_assigned_student(client, auth, db, world):
+    """Ученик без группы, назначенный напрямую, тоже должен попадать в рейтинг сценария."""
+    scenario_id = world["scenario"]["id"]
+    student = db.scalar(select(User).where(User.login == "student2"))  # не состоит в группе
+    r = client.post(f"{API}/scenarios/{scenario_id}/assign", headers=world["t"], json={"user_id": student.id})
+    assert r.status_code == 201, r.text
+
+    s = auth("student2")
+    created = client.post(f"{API}/sessions", headers=s, json={"scenario_id": scenario_id})
+    assert created.status_code == 201, created.text
+    own_sid = created.json()["id"]
+    hotel = {"starting_capital": 50000, "rooms": [
+        {"room_type_id": world["rooms"]["Standard"], "quantity": 10, "fixed_cost": 10, "variable_cost": 5}]}
+    assert client.put(f"{API}/sessions/{own_sid}/hotel", headers=s, json=hotel).status_code == 200
+    assert client.post(f"{API}/sessions/{own_sid}/step", headers=s).status_code == 200
+
+    board = client.get(f"{API}/scenarios/{scenario_id}/leaderboard", headers=world["t"]).json()
+    row = next((x for x in board if x["student_id"] == student.id), None)
+    assert row is not None and row["days_played"] == 1
+
+    # при выборе конкретной группы безгрупповой ученик не показывается
+    one_group = client.get(f"{API}/scenarios/{scenario_id}/leaderboard", headers=world["t"],
+                           params={"group_id": world["group"]["id"]}).json()
+    assert all(x["student_id"] != student.id for x in one_group)
+    assert client.get(f"{API}/scenarios/{scenario_id}/leaderboard", headers=world["t"],
+                      params={"group_id": 999}).status_code == 404

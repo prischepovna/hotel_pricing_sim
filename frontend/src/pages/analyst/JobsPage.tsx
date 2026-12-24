@@ -23,12 +23,12 @@ function JobActions({ job }: { job: JobOut }) {
     m.mutate(job.id, { onSuccess: () => toast.success(text), onError: (err) => toast.error(err) });
   return (
     <>
-      {isJobPending(job.status) && (
+      {job.status === 'queued' && (
         <button type="button" className="btn btn-secondary btn-sm" disabled={cancel.isPending} onClick={() => run(cancel, `Задача №${job.id} отменена`)}>
           Отменить
         </button>
       )}
-      {(job.status === 'failed' || job.status === 'cancelled') && (
+      {job.status === 'failed' && (
         <button type="button" className="btn btn-secondary btn-sm" disabled={retry.isPending} onClick={() => run(retry, `Задача №${job.id} запущена повторно`)}>
           Повторить
         </button>

@@ -49,6 +49,24 @@ def test_account_locks_after_failed_attempts(client, db):
     assert db.scalar(select(AuditLog).where(AuditLog.action == "auth.locked")) is not None
 
 
+def test_unblock_clears_temporary_login_lock(client, auth, db):
+    """Разблокировка преподавателем снимает и блокировку по неудачным попыткам входа."""
+    for _ in range(get_settings().max_failed_attempts):
+        assert login(client, "student", "bad-password1").status_code == 401
+    assert login(client, "student").status_code == 423  # верный пароль тоже не пускает
+
+    student = db.scalar(select(User).where(User.login == "student"))
+    db.refresh(student)
+    assert student.locked_until is not None
+
+    r = client.post(f"{API}/users/{student.id}/unblock", headers=auth("teacher"))
+    assert r.status_code == 200 and r.json()["status"] == "active"
+
+    db.refresh(student)
+    assert student.failed_attempts == 0 and student.locked_until is None
+    assert login(client, "student").status_code == 200
+
+
 def test_blocked_user_cannot_login(client, db):
     user = db.scalar(select(User).where(User.login == "student"))
     user.status = "blocked"

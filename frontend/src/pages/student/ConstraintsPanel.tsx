@@ -85,8 +85,8 @@ export function ConstraintsPanel({ sessionId, rooms, constraints, editable }: { 
           <tr>
             <th scope="col">Категория</th>
             <th scope="col">MinLOS, суток</th>
-            <th scope="col">Нижняя граница, ₽</th>
-            <th scope="col">Верхняя граница, ₽</th>
+            <th scope="col">Нижняя граница, BYN</th>
+            <th scope="col">Верхняя граница, BYN</th>
             <th scope="col">
               <span className="sr-only">Действия</span>
             </th>
